@@ -73,11 +73,23 @@ const App = () => {
             setNewNumber('')
           })
           .catch(error => {
-            notify(
-              `Information of ${existingPerson.name} has already been removed from server`,
-              'error'
-            )
-            setPersons(persons.filter(person => person.id !== existingPerson.id))
+            if (error.response && error.response.status === 404) {
+              notify(
+                `Information of ${existingPerson.name} has already been removed from server`,
+                'error'
+              )
+              setPersons(
+                persons.filter(person => person.id !== existingPerson.id)
+              )
+            } else {
+              // 3.19: display the error message returned by the backend
+              // e.g. when the validation of the name or number fails
+              notify(
+                error.response?.data?.error ||
+                  `Failed to update ${existingPerson.name}`,
+                'error'
+              )
+            }
           })
       }
       return
@@ -97,7 +109,13 @@ const App = () => {
         setNewNumber('')
       })
       .catch(error => {
-        notify(`Failed to add ${personObject.name} to phonebook`, 'error')
+        // 3.19: display the error message returned by the backend, e.g.
+        // when the name is too short or the phone number is invalid
+        notify(
+          error.response?.data?.error ||
+            `Failed to add ${personObject.name} to phonebook`,
+          'error'
+        )
       })
   }
 
