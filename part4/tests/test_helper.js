@@ -1,0 +1,117 @@
+const bcrypt = require('bcrypt')
+const mongoose = require('mongoose')
+const { MongoMemoryServer } = require('mongodb-memory-server')
+
+const User = require('../models/user')
+const Blog = require('../models/blog')
+
+let mongoServer = null
+
+// the tests always run against their own in-memory MongoDB instance,
+// no external database server is needed
+const initTestDb = async () => {
+  mongoServer = await MongoMemoryServer.create()
+  process.env.MONGODB_URI = mongoServer.getUri('bloglist-test')
+  return process.env.MONGODB_URI
+}
+
+const stopTestDb = async () => {
+  if (mongoServer) {
+    await mongoServer.stop()
+    mongoServer = null
+  }
+}
+
+const initialBlogs = [
+  {
+    _id: '5a422a851b54a676234d17f7',
+    title: 'React patterns',
+    author: 'Michael Chan',
+    url: 'https://reactpatterns.com/',
+    likes: 7,
+    __v: 0,
+  },
+  {
+    _id: '5a422aa71b54a676234d17f8',
+    title: 'Go To Statement Considered Harmful',
+    author: 'Edsger W. Dijkstra',
+    url: 'http://www.u.arizona.edu/~rubinson/copyright_violations/Go_To_Considered_Harmful.html',
+    likes: 5,
+    __v: 0,
+  },
+  {
+    _id: '5a422b3a1b54a676234d17f9',
+    title: 'Canonical string reduction',
+    author: 'Edsger W. Dijkstra',
+    url: 'http://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html',
+    likes: 12,
+    __v: 0,
+  },
+  {
+    _id: '5a422b891b54a676234d17fa',
+    title: 'First class tests',
+    author: 'Robert C. Martin',
+    url: 'http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.htmll',
+    likes: 10,
+    __v: 0,
+  },
+  {
+    _id: '5a422ba71b54a676234d17fb',
+    title: 'TDD harms architecture',
+    author: 'Robert C. Martin',
+    url: 'http://blog.cleancoder.com/uncle-bob/2017/03/03/TDD-Harms-Architecture.html',
+    likes: 0,
+    __v: 0,
+  },
+  {
+    _id: '5a422bc61b54a676234d17fc',
+    title: 'Type wars',
+    author: 'Robert C. Martin',
+    url: 'http://blog.cleancoder.com/uncle-bob/2016/05/01/TypeWars.html',
+    likes: 2,
+    __v: 0,
+  },
+]
+
+const rootUser = {
+  username: 'root',
+  name: 'Superuser',
+  password: 'sekret',
+}
+
+const createRootUser = async () => {
+  const passwordHash = await bcrypt.hash(rootUser.password, 10)
+  const user = new User({
+    username: rootUser.username,
+    name: rootUser.name,
+    passwordHash,
+  })
+  return user.save()
+}
+
+const blogsInDb = async () => {
+  const blogs = await Blog.find({})
+  return blogs.map((blog) => blog.toJSON())
+}
+
+const usersInDb = async () => {
+  const users = await User.find({})
+  return users.map((user) => user.toJSON())
+}
+
+// logs in through the API and returns a valid token
+const login = async (api, username, password) => {
+  const response = await api.post('/api/login').send({ username, password })
+  return response.body.token
+}
+
+module.exports = {
+  initTestDb,
+  stopTestDb,
+  initialBlogs,
+  rootUser,
+  createRootUser,
+  blogsInDb,
+  usersInDb,
+  login,
+}
