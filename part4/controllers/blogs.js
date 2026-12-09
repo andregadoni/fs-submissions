@@ -95,7 +95,7 @@ blogsRouter.put('/:id', async (request, response) => {
     request.params.id,
     updates,
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
       context: 'query',
     }
