@@ -1,0 +1,31 @@
+body {
+  margin: 0 10px;
+  font-family: sans-serif;
+}
+
+h2 {
+  color: darkslategrey;
+}
+
+.error,
+.success {
+  background: lightgrey;
+  font-size: 20px;
+  border-style: solid;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.error {
+  color: darkred;
+}
+
+.success {
+  color: darkgreen;
+}
+
+.person {
+  padding-top: 3px;
+  font-size: 15px;
+}
