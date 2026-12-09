@@ -1,6 +1,8 @@
 import React from 'react'
 import PropTypes from 'prop-types'
+import { Paper, TextField, Button, Typography } from '@mui/material'
 
+// 5.29: the login form is styled with MaterialUI
 const LoginForm = ({
   handleSubmit,
   handleUsernameChange,
@@ -22,19 +24,26 @@ const LoginForm = ({
   }
 
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <div>
-          username
-          <input {...usernameInput} />
-        </div>
-        <div>
-          password
-          <input {...passwordInput} />
-        </div>
-        <button type="submit">login</button>
-      </form>
-    </div>
+    <Paper
+      component="form"
+      onSubmit={handleSubmit}
+      elevation={2}
+      sx={{
+        p: 2,
+        mt: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 1.5,
+        maxWidth: 360
+      }}
+    >
+      <Typography variant="h6">log in</Typography>
+      <TextField label="username" {...usernameInput} />
+      <TextField label="password" {...passwordInput} />
+      <Button type="submit" variant="contained">
+        login
+      </Button>
+    </Paper>
   )
 }
 

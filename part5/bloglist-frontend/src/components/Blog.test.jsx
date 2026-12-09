@@ -1,6 +1,7 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, test, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, test, expect } from 'vitest'
 import Blog from './Blog'
 
 const blog = {
@@ -16,49 +17,20 @@ const blog = {
   }
 }
 
-const currentUser = {
-  id: 'u1',
-  username: 'tester',
-  name: 'Donald Tester',
-  token: 'token'
-}
-
-const renderBlog = () =>
-  render(
-    <Blog
-      blog={blog}
-      likeBlog={vi.fn()}
-      deleteBlog={vi.fn()}
-      currentUser={currentUser}
-    />
-  )
-
 describe('<Blog />', () => {
-  // 5.15: by default only the name and the author are shown
-  test('by default renders only the title and the author of the blog', () => {
-    renderBlog()
+  // 5.15, adapted by 5.24/5.25: the list still shows only the title and
+  // the author, but the title is now a link to the single blog view where
+  // the url, the likes and the user are displayed
+  test('renders the title as a link to the single blog view and the author', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Blog blog={blog} />
+      </MemoryRouter>
+    )
 
-    expect(
-      screen.getByText('React patterns Michael Chan')
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByText('https://reactpatterns.com/')
-    ).not.toBeInTheDocument()
+    const link = screen.getByRole('link', { name: 'React patterns' })
+    expect(link).toHaveAttribute('href', `/blogs/${blog.id}`)
+    expect(screen.getByText(/Michael Chan/)).toBeInTheDocument()
     expect(screen.queryByText(/likes 7/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/added by/)).not.toBeInTheDocument()
-  })
-
-  // 5.15: clicking the blog reveals the rest of the information
-  test('clicking the blog shows the url, the likes and the user', () => {
-    renderBlog()
-
-    fireEvent.click(screen.getByText('React patterns Michael Chan'))
-
-    expect(
-      screen.getByText('https://reactpatterns.com/')
-    ).toBeInTheDocument()
-    expect(screen.getByText(/likes 7/)).toBeInTheDocument()
-    expect(screen.getByText(/added by Donald Tester/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'like' })).toBeInTheDocument()
   })
 })

@@ -1,68 +1,20 @@
-import React, { useState } from 'react'
+import React from 'react'
 import PropTypes from 'prop-types'
+import { Link } from 'react-router-dom'
+import { Paper } from '@mui/material'
 
-const Blog = ({ blog, likeBlog, deleteBlog, currentUser }) => {
-  const [expanded, setExpanded] = useState(false)
-
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5
-  }
-
-  const toggleExpanded = () => {
-    setExpanded(!expanded)
-  }
-
-  const handleLike = () => {
-    likeBlog(blog)
-  }
-
-  const handleDelete = () => {
-    if (window.confirm(`remove blog ${blog.title} by ${blog.author}?`)) {
-      deleteBlog(blog)
-    }
-  }
-
-  // 5.10: the delete button is only shown for blogs added by the user
-  const ownsBlog = () => {
-    if (!currentUser || !blog.user) {
-      return false
-    }
-    if (typeof blog.user === 'string') {
-      return blog.user === currentUser.id
-    }
-    if (blog.user.username) {
-      return blog.user.username === currentUser.username
-    }
-    return Boolean(currentUser.id) && blog.user.id === currentUser.id
-  }
-
-  return (
-    <div className="blog" style={blogStyle}>
-      <div className="blogTitle" onClick={toggleExpanded}>
-        {blog.title} {blog.author}
-      </div>
-      {expanded && (
-        <div className="blogDetails">
-          <div className="blogUrl">{blog.url}</div>
-          <div className="blogLikes">
-            likes {blog.likes}
-            <button className="likeButton" onClick={handleLike}>like</button>
-          </div>
-          <div className="blogUser">
-            added by {blog.user && blog.user.name ? blog.user.name : 'unknown'}
-          </div>
-          {ownsBlog() && (
-            <button className="deleteButton" onClick={handleDelete}>delete</button>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
+// 5.24/5.25: a row of the blog list. The title is a link that
+// navigates to the single blog view, where the details shown by the
+// expandable version of this component (exercise 5.15) live now.
+const Blog = ({ blog }) => (
+  <Paper className="blog" elevation={1} sx={{ p: 1, mb: 1 }}>
+    <Link className="blogTitle" to={`/blogs/${blog.id}`}>
+      {blog.title}
+    </Link>
+    {' '}
+    {blog.author}
+  </Paper>
+)
 
 Blog.propTypes = {
   blog: PropTypes.shape({
@@ -77,14 +29,7 @@ Blog.propTypes = {
       username: PropTypes.string,
       name: PropTypes.string
     })
-  }).isRequired,
-  likeBlog: PropTypes.func.isRequired,
-  deleteBlog: PropTypes.func.isRequired,
-  currentUser: PropTypes.shape({
-    id: PropTypes.string,
-    username: PropTypes.string,
-    name: PropTypes.string
-  })
+  }).isRequired
 }
 
 export default Blog

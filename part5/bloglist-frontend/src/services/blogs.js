@@ -5,7 +5,8 @@ const baseUrl = '/api/blogs'
 let token = null
 
 const setToken = newToken => {
-  token = newToken ? `bearer ${newToken}` : null
+  // the backend of part4 only accepts the standard "Bearer" scheme
+  token = newToken ? `Bearer ${newToken}` : null
 }
 
 const getAll = async () => {

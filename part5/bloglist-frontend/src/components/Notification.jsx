@@ -1,15 +1,21 @@
 import React from 'react'
 import PropTypes from 'prop-types'
+import { Alert } from '@mui/material'
 
+// 5.30: notifications are displayed with an MUI Alert component
 const Notification = ({ notification }) => {
   if (!notification) {
     return null
   }
 
   return (
-    <div className={`notification ${notification.type}`}>
+    <Alert
+      className={`notification ${notification.type}`}
+      severity={notification.type === 'error' ? 'error' : 'success'}
+      sx={{ mt: 2 }}
+    >
       {notification.message}
-    </div>
+    </Alert>
   )
 }
 
